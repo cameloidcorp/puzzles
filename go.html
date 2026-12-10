@@ -25,7 +25,7 @@ a{display:block;min-height:48px;line-height:48px;padding:0 20px;margin:10px auto
 </main>
 <script>
 {
-// Launcher for Puzzles: go.html#u=<https url>&pkg=<android package>&app=<app name>&n=<puzzle name>
+// Launcher for Puzzles: go.html#u=<puzzle https url>&i=<optional https url to open in the app>&pkg=<android package>&app=<app name>&n=<puzzle name>
 const APP_HOME = 'https://claude.ai/artifact/MowgJB6Ws92kkvHyyfMnYC';
 const q = new URLSearchParams(location.hash.slice(1));
 const u = q.get('u') || '', pkg = q.get('pkg') || '', appName = (q.get('app') || 'the app').slice(0, 40), name = (q.get('n') || 'Puzzle').slice(0, 60);
@@ -39,7 +39,8 @@ else {
   $('web').href = u; $('web').hidden = false;
   let intent = '';
   if (android && okPkg) {
-    const x = new URL(u);
+    const i = q.get('i') || '';
+    const x = new URL(/^https:\/\/[^\s]+$/.test(i) ? i : u);
     intent = 'intent://' + x.host + x.pathname + x.search + '#Intent;scheme=https;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
     $('app').href = intent; $('app').textContent = 'Open in ' + appName; $('app').hidden = false;
   }
