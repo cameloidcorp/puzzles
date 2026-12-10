@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opening puzzle…</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0e0e;color:#f2f2ee;font:17px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+h1{font-size:24px;margin:0 0 8px}
+p{color:#a3a39e;margin:0 0 22px}
+a{display:block;min-height:48px;line-height:48px;padding:0 20px;margin:10px auto;max-width:320px;text-decoration:none;font-weight:600}
+#app{background:#ffd400;color:#111}
+#web{border:2px solid #f2f2ee;color:#f2f2ee}
+#back{color:#a3a39e;font-weight:400}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Opening…</h1>
+  <p id="msg">One moment.</p>
+  <a id="app" href="#" hidden>Open in the app</a>
+  <a id="web" href="#" hidden>Open on the web</a>
+  <a id="back" href="https://claude.ai/artifact/MowgJB6Ws92kkvHyyfMnYC">Back to Puzzles</a>
+</main>
+<script>
+{
+// Launcher for Puzzles: go.html#u=<https url>&pkg=<android package>&app=<app name>&n=<puzzle name>
+const APP_HOME = 'https://claude.ai/artifact/MowgJB6Ws92kkvHyyfMnYC';
+const q = new URLSearchParams(location.hash.slice(1));
+const u = q.get('u') || '', pkg = q.get('pkg') || '', appName = (q.get('app') || 'the app').slice(0, 40), name = (q.get('n') || 'Puzzle').slice(0, 60);
+const okUrl = /^https:\/\/[^\s]+$/.test(u), okPkg = /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$/.test(pkg);
+const android = /Android/i.test(navigator.userAgent);
+const standalone = matchMedia('(display-mode: standalone)').matches;
+const $ = id => document.getElementById(id);
+$('title').textContent = name;
+if (!okUrl) { $('msg').textContent = 'This link is missing its puzzle address.'; }
+else {
+  $('web').href = u; $('web').hidden = false;
+  let intent = '';
+  if (android && okPkg) {
+    const x = new URL(u);
+    intent = 'intent://' + x.host + x.pathname + x.search + '#Intent;scheme=https;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
+    $('app').href = intent; $('app').textContent = 'Open in ' + appName; $('app').hidden = false;
+  }
+  let left = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = true; return; }
+    // Coming back from the puzzle: return to Puzzles itself.
+    if (left) { try { window.close(); } catch (e) {} setTimeout(() => location.replace(APP_HOME), 300); }
+  });
+  if (intent) {
+    $('msg').textContent = 'Opening ' + appName + '…';
+    location.href = intent;
+    setTimeout(() => { if (!left) $('msg').textContent = 'Tap below to open it.'; }, 1200);
+  } else {
+    location.replace(u);
+  }
+}
+}
+</script>
+</body>
+</html>
